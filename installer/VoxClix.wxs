@@ -1,0 +1,116 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package
+    Name="VoxClix"
+    Manufacturer="VoxClix"
+    Version="0.1.0.0"
+    UpgradeCode="7F4D8C12-9B2E-4C4E-8F1A-3E6B2D9C41A7"
+    Scope="perUser"
+    Language="1033"
+    Compressed="yes">
+
+    <SummaryInformation
+      Description="VoxClix Real-Time Soundboard Installer"
+      Manufacturer="VoxClix" />
+
+    <MajorUpgrade
+      DowngradeErrorMessage="Versi VoxClix yang lebih baru sudah terpasang di perangkat ini." />
+
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="VoxClixIcon.ico" SourceFile="$(var.RepoRoot)\assets\voxclix.ico" />
+    <Property Id="ARPPRODUCTICON" Value="VoxClixIcon.ico" />
+    <Property Id="ARPCOMMENTS" Value="VoxClix Real-Time Soundboard" />
+
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.InstallerDir)\LICENSE.rtf" />
+    <ui:WixUI Id="WixUI_Minimal" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="VoxClix">
+          <Directory Id="AssetsDir" Name="assets">
+            <Directory Id="SoundsDir" Name="sounds" />
+          </Directory>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="VoxClix" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <ComponentGroup Id="VoxClixComponents">
+      <Component Id="MainExecutable" Directory="INSTALLFOLDER" Guid="E1C6A9D4-3B2F-4F71-9E15-8C4A52B71021">
+        <File Id="VoxClixExe" Source="$(var.RepoRoot)\target\release\voxclix.exe" />
+        <File Id="LicenseFile" Source="$(var.RepoRoot)\LICENSE" />
+        <File Id="ReadmeFile" Source="$(var.RepoRoot)\README.md" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+        <RemoveFolder Id="RemoveProgramsDir" Directory="ProgramsDir" On="uninstall" />
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\VoxClix\Install"
+          Name="MainExecutable"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+
+      <Component Id="BundledSounds" Directory="SoundsDir" Guid="4B91D0F7-8C12-4A65-B52C-1D7E94A36208">
+        <File Id="SoundAlertWav" Source="$(var.RepoRoot)\assets\sounds\alert.wav" />
+        <File Id="SoundChimeWav" Source="$(var.RepoRoot)\assets\sounds\chime.wav" />
+        <File Id="SoundDingWav" Source="$(var.RepoRoot)\assets\sounds\ding.wav" />
+        <File Id="SoundRimshotWav" Source="$(var.RepoRoot)\assets\sounds\rimshot.wav" />
+        <RemoveFolder Id="RemoveSoundsDir" Directory="SoundsDir" On="uninstall" />
+        <RemoveFolder Id="RemoveAssetsDir" Directory="AssetsDir" On="uninstall" />
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\VoxClix\Install"
+          Name="BundledSounds"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+
+      <Component Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Guid="A62F18E9-5D4C-4219-83B4-70E9C3A51844">
+        <Shortcut
+          Id="ApplicationStartMenuShortcut"
+          Name="VoxClix"
+          Description="VoxClix Real-Time Soundboard"
+          Target="[INSTALLFOLDER]voxclix.exe"
+          WorkingDirectory="INSTALLFOLDER"
+          Icon="VoxClixIcon.ico" />
+        <RemoveFolder Id="CleanStartMenuFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\VoxClix\Install"
+          Name="StartMenuShortcut"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+
+      <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="9C38E4B1-2A77-4D83-9F60-5E1B83D247C2">
+        <Shortcut
+          Id="ApplicationDesktopShortcut"
+          Name="VoxClix"
+          Description="VoxClix Real-Time Soundboard"
+          Target="[INSTALLFOLDER]voxclix.exe"
+          WorkingDirectory="INSTALLFOLDER"
+          Icon="VoxClixIcon.ico" />
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\VoxClix\Install"
+          Name="DesktopShortcut"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="ProductFeature" Title="VoxClix" Level="1">
+      <ComponentGroupRef Id="VoxClixComponents" />
+    </Feature>
+  </Package>
+</Wix>

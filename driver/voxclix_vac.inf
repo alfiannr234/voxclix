@@ -1,0 +1,112 @@
+;===============================================================================
+; VoxClix Virtual Audio Cable (WaveRT Loopback Driver)
+; Installs two paired Windows Core Audio endpoints bridged in kernel space:
+;   - Render  (Playback):   VoxClix Cable Input
+;   - Capture (Microphone): VoxClix Cable Output
+;===============================================================================
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=MEDIA
+ClassGUID={4d36e96c-e325-11ce-bfc1-08002be10318}
+Provider=%ProviderName%
+CatalogFile=voxclix_vac.cat
+DriverVer=11/25/2026,1.0.0.0
+PnpLockdown=1
+
+[SourceDisksNames]
+1=%DiskName%,,,""
+
+[SourceDisksFiles]
+voxclix_vac.sys=1
+
+[DestinationDirs]
+DefaultDestDir=13
+VoxClixVac.CopyFiles=13
+
+[Manufacturer]
+%MfgName%=VoxClixModels,NTamd64.10.0...17763
+
+[VoxClixModels.NTamd64.10.0...17763]
+%DeviceDesc%=VoxClixVac.Device,ROOT\VoxClixVirtualAudioCable
+
+[VoxClixVac.Device.NTamd64]
+Include=ks.inf,wdmaudio.inf
+Needs=KS.Registration,WDMAUDIO.Registration
+CopyFiles=VoxClixVac.CopyFiles
+AddReg=VoxClixVac.AddReg
+
+[VoxClixVac.CopyFiles]
+voxclix_vac.sys
+
+[VoxClixVac.Device.NTamd64.Interfaces]
+AddInterface=%KSCATEGORY_AUDIO%,%KSNAME_WaveRender%,VoxClixVac.I.WaveRender
+AddInterface=%KSCATEGORY_RENDER%,%KSNAME_WaveRender%,VoxClixVac.I.WaveRender
+AddInterface=%KSCATEGORY_REALTIME%,%KSNAME_WaveRender%,VoxClixVac.I.WaveRender
+AddInterface=%KSCATEGORY_AUDIO%,%KSNAME_WaveCapture%,VoxClixVac.I.WaveCapture
+AddInterface=%KSCATEGORY_CAPTURE%,%KSNAME_WaveCapture%,VoxClixVac.I.WaveCapture
+AddInterface=%KSCATEGORY_REALTIME%,%KSNAME_WaveCapture%,VoxClixVac.I.WaveCapture
+AddInterface=%KSCATEGORY_AUDIO%,%KSNAME_Topology%,VoxClixVac.I.Topology
+AddInterface=%KSCATEGORY_TOPOLOGY%,%KSNAME_Topology%,VoxClixVac.I.Topology
+
+[VoxClixVac.I.WaveRender]
+AddReg=VoxClixVac.I.WaveRender.AddReg
+
+[VoxClixVac.I.WaveRender.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%RenderFriendlyName%
+
+[VoxClixVac.I.WaveCapture]
+AddReg=VoxClixVac.I.WaveCapture.AddReg
+
+[VoxClixVac.I.WaveCapture.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%CaptureFriendlyName%
+
+[VoxClixVac.I.Topology]
+AddReg=VoxClixVac.I.Topology.AddReg
+
+[VoxClixVac.I.Topology.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%TopologyFriendlyName%
+
+[VoxClixVac.AddReg]
+HKR,,AssociatedFilters,,"wdmaud,swmidi,redbook"
+HKR,,Driver,,voxclix_vac.sys
+HKR,Drivers,SubClasses,,"wave,mixer"
+HKR,Drivers\wave\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\mixer\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\wave\wdmaud.drv,Description,,%DeviceDesc%
+HKR,Drivers\mixer\wdmaud.drv,Description,,%DeviceDesc%
+
+[VoxClixVac.Device.NTamd64.Services]
+AddService=VoxClixVac,0x00000002,VoxClixVac.ServiceInst
+
+[VoxClixVac.ServiceInst]
+DisplayName=%ServiceDesc%
+ServiceType=1
+StartType=3
+ErrorControl=1
+ServiceBinary=%13%\voxclix_vac.sys
+
+[Strings]
+ProviderName="VoxClix"
+MfgName="VoxClix Audio"
+DiskName="VoxClix Virtual Audio Cable Driver Disk"
+DeviceDesc="VoxClix Virtual Audio Cable"
+ServiceDesc="VoxClix Virtual Audio Cable Kernel Service"
+
+RenderFriendlyName="VoxClix Cable Input"
+CaptureFriendlyName="VoxClix Cable Output"
+TopologyFriendlyName="VoxClix Virtual Audio Topology"
+
+Proxy.CLSID="{17CCA71B-ECD7-11D0-B908-00A0C9223196}"
+KSCATEGORY_AUDIO="{6994AD04-93EF-11D0-A3CC-00A0C9223196}"
+KSCATEGORY_RENDER="{65E8773E-8F56-11D0-A3B9-00A0C9223196}"
+KSCATEGORY_CAPTURE="{65E8773D-8F56-11D0-A3B9-00A0C9223196}"
+KSCATEGORY_TOPOLOGY="{DDA54A40-1E4C-11D1-A050-405705C10000}"
+KSCATEGORY_REALTIME="{EB115FFC-10C8-4964-831D-6DCB02E6F23F}"
+
+KSNAME_WaveRender="VoxClixWaveRender"
+KSNAME_WaveCapture="VoxClixWaveCapture"
+KSNAME_Topology="VoxClixTopology"

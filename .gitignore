@@ -1,0 +1,33 @@
+# Build outputs and packaging artifacts
+/target
+/dist
+/.wix
+/installer/.wix-tool
+/.voxclix_config
+*.wixpdb
+*.pdb
+
+# Optional C++ / WDK build outputs
+/apo/build
+/driver/build
+/driver/dist
+/driver/x64
+/driver/Release
+/driver/Debug
+*.sys
+*.cat
+
+# Editor and local IDE settings
+/.vscode
+
+# Certificates and local signing keys
+*.pfx
+*.cer
+*.pvk
+*.spc
+
+# OS and temporary files
+*.tmp
+*.log
+.DS_Store
+Thumbs.db

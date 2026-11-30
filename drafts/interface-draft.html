@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VoxClix - Initial UI Design Draft</title>
+  <style>
+    :root {
+      --bg-chrome: #090a0c;
+      --bg-canvas: #111214;
+      --bg-sidebar: #191b1f;
+      --bg-surface: #23252b;
+      --bg-surface-hover: #2c2f37;
+      --bg-input: #060709;
+
+      --border-subtle: #24272e;
+      --border-chip: #3d414c;
+
+      --text-primary: #f4f6f8;
+      --text-secondary: #a3aab6;
+      --text-on-accent: #071217;
+
+      --accent: #00e5ff;
+      --accent-hover: #38ecff;
+      --accent-tint: rgba(0, 229, 255, 0.14);
+
+      --danger: #ff6b6b;
+      --danger-bg: rgba(255, 107, 107, 0.12);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-pill: 999px;
+
+      --sidebar-width: 196px;
+      --sidebar-collapsed: 64px;
+      --titlebar-height: 44px;
+      --bottombar-height: 56px;
+
+      --font-display: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-ui: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a[href], input, select, summary, label[for], [role="switch"] {
+      font-family: inherit;
+    }
+
+    button:not(:disabled),
+    a[href],
+    summary,
+    select:not(:disabled),
+    label[for],
+    [role="switch"]:not(:disabled),
+    input[type="range"]:not(:disabled) {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* App Shell Layout */
+    .app-frame {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Top Title Bar */
+    .titlebar {
+      height: var(--titlebar-height);
+      flex-shrink: 0;
+      background-color: var(--bg-chrome);
+      border-bottom: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 12px;
+      gap: 12px;
+      z-index: 30;
+    }
+
+    .titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin-left: -6px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+    }
+
+    .mobile-menu-btn:hover {
+      background-color: var(--bg-surface);
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .draft-marker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-chip);
+      border-radius: 4px;
+      padding: 1px 6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .titlebar-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .titlebar-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      position: relative;
+    }
+
+    .chrome-btn {
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .chrome-btn:hover {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .chrome-btn:active {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .chrome-btn[aria-expanded="true"] {
+      background-color: var(--bg-surface);
+      color: var(--accent);
+      border-color: var(--border-chip);
+    }
+
+    .chrome-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 264px;
+      background-color: var(--bg-sidebar);
+      border: 1px solid var(--border-chip);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      z-index: 60;
+    }
+
+    .chrome-popover[hidden] {
+      display: none;
+    }
+
+    .chrome-popover h2 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .chrome-popover p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Main Workspace (Sidebar + Main View) */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 0 8px;
+      transition: width 180ms ease;
+      overflow-y: auto;
+      overflow-x: hidden;
+      z-index: 25;
+    }
+
+    .sidebar.is-collapsed {
+      width: var(--sidebar-collapsed);
+    }
+
+    .nav-group {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      border: none;
+      border-left: 3px solid transparent;
+      color: var(--text-secondary);
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .nav-btn:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+    }
+
+    .nav-btn:active {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-btn[aria-current="page"] {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background-color: rgba(0, 229, 255, 0.07);
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .nav-label {
+      flex: 1;
+      line-height: 1.25;
+      white-space: normal;
+    }
+
+    .sidebar.is-collapsed .nav-btn {
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .sidebar.is-collapsed .nav-label,
+    .sidebar.is-collapsed .nav-ext {
+      display: none;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 8px;
+      margin-top: 12px;
+    }
+
+    .collapse-btn {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      transition: color 120ms ease, background-color 120ms ease;
+    }
+
+    .collapse-btn:hover {
+      color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .sidebar.is-collapsed .collapse-btn svg {
+      transform: rotate(180deg);
+    }
+
+    .sidebar-backdrop {
+      display: none;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 22px 28px 32px;
+      background-color: var(--bg-canvas);
+    }
+
+    .content-container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* Hero Banner (matches screenshot's angled geometric header card) */
+    .hero-banner {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 132px;
+      padding: 24px 32px 24px 64px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .hero-banner::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 44px;
+      height: 100%;
+      background: linear-gradient(155deg, #275e66 0%, #1d3c44 54%, transparent 54.5%);
+      pointer-events: none;
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 64px;
+      height: 52px;
+      background: linear-gradient(35deg, #cfc5e8 0%, #cfc5e8 48%, transparent 48.5%);
+      pointer-events: none;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+    }
+
+    .hero-title {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: clamp(22px, 2.5vw, 28px);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      max-width: 44ch;
+    }
+
+    .hero-visual {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-visual svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Search & Primary Action Row */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .search-field {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 40px 0 42px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      color: var(--text-primary);
+      font-size: 13px;
+      transition: border-color 140ms ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .search-input:hover {
+      border-color: var(--border-chip);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+    }
+
+    .search-clear:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+    }
+
+    .search-clear[hidden] {
+      display: none;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .btn-primary {
+      min-height: 44px;
+      padding: 0 18px;
+      background-color: var(--accent);
+      color: var(--text-on-accent);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background-color 120ms ease, transform 100ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: 0 14px;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-chip);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--text-secondary);
+    }
+
+    .icon-menu-btn {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+    }
+
+    .icon-menu-btn:hover {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .overflow-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 220px;
+      background-color: var(--bg-sidebar);
+      border: 1px solid var(--border-chip);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .overflow-menu[hidden] {
+      display: none;
+    }
+
+    .menu-section-label {
+      padding: 6px 10px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .menu-item {
+      width: 100%;
+      min-height: 38px;
+      padding: 6px 10px;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 13px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .menu-item:hover {
+      background-color: var(--bg-surface);
+    }
+
+    .menu-item[aria-checked="true"] {
+      color: var(--accent);
+      background-color: var(--accent-tint);
+    }
+
+    /* Category Filter Chips */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      min-height: 32px;
+      padding: 4px 12px;
+      background-color: transparent;
+      border: 1px solid var(--border-chip);
+      border-radius: var(--radius-pill);
+      color: #d6dbe3;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      background-color: var(--accent-tint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .result-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Circular Voice Grid (core visual motif from screenshot) */
+    .voice-grid {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 28px 20px;
+    }
+
+    .voice-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      text-align: center;
+      transition: background-color 140ms ease, transform 140ms ease, border-color 140ms ease;
+    }
+
+    .voice-card:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .voice-card:active {
+      transform: scale(0.98);
+    }
+
+    .voice-card[aria-pressed="true"] {
+      background-color: rgba(0, 229, 255, 0.06);
+      border-color: rgba(0, 229, 255, 0.35);
+    }
+
+    .voice-disc {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #2a2d36;
+      overflow: hidden;
+      background-color: #1b1d23;
+      transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+    }
+
+    .voice-card:hover .voice-disc {
+      border-color: #5b6273;
+      transform: translateY(-2px);
+    }
+
+    .voice-card[aria-pressed="true"] .voice-disc {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.25);
+    }
+
+    .voice-disc svg {
+      width: 96px;
+      height: 96px;
+      display: block;
+    }
+
+    .voice-active-tag {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 1px 6px;
+      border-radius: 4px;
+      background-color: var(--accent);
+      color: var(--text-on-accent);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .voice-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      max-width: 124px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .voice-source {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: -6px;
+      max-width: 124px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* UI States (Empty / Loading / Error) */
+    .state-panel {
+      margin-top: 28px;
+      padding: 40px 24px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-sidebar);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .state-panel[hidden] {
+      display: none;
+    }
+
+    .state-panel.is-error {
+      border-color: rgba(255, 107, 107, 0.45);
+      background-color: var(--danger-bg);
+    }
+
+    .state-panel h2 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--text-primary);
+    }
+
+    .state-panel p {
+      margin: 0;
+      max-width: 44ch;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .skeleton-grid {
+      width: 100%;
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 28px 20px;
+    }
+
+    .skeleton-grid[hidden] {
+      display: none;
+    }
+
+    .skeleton-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 8px;
+    }
+
+    .skeleton-disc {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background-color: var(--bg-surface);
+    }
+
+    .skeleton-line {
+      height: 12px;
+      width: 84px;
+      border-radius: 4px;
+      background-color: var(--bg-surface);
+    }
+
+    .skeleton-line.short {
+      width: 56px;
+      height: 10px;
+    }
+
+    /* Alternate Draft Section Panel */
+    .section-placeholder {
+      margin-top: 24px;
+      padding: 28px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-sidebar);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .section-placeholder[hidden] {
+      display: none;
+    }
+
+    .section-placeholder h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .section-placeholder p {
+      margin: 0 0 18px;
+      color: var(--text-secondary);
+      max-width: 60ch;
+    }
+
+    .settings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+      max-width: 460px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Bottom Persistent Control Bar */
+    .bottom-bar {
+      min-height: var(--bottombar-height);
+      flex-shrink: 0;
+      background-color: var(--bg-chrome);
+      border-top: 1px solid var(--border-subtle);
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      z-index: 30;
+    }
+
+    .toggle-strip {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .switch-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      background: transparent;
+      border: none;
+      padding: 0 4px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color 120ms ease;
+    }
+
+    .switch-control:hover {
+      color: var(--text-primary);
+    }
+
+    .switch-control[aria-checked="true"] {
+      color: var(--text-primary);
+    }
+
+    .switch-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: var(--radius-pill);
+      background-color: #2a2d36;
+      border: 1px solid #3f4452;
+      transition: background-color 150ms ease, border-color 150ms ease;
+      flex-shrink: 0;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: #d6dbe3;
+      transition: transform 150ms ease, background-color 150ms ease;
+    }
+
+    .switch-control[aria-checked="true"] .switch-track {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch-control[aria-checked="true"] .switch-thumb {
+      transform: translateX(16px);
+      background-color: var(--text-on-accent);
+    }
+
+    .bottom-status {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .active-voice-readout {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .active-voice-readout strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .volume-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .volume-slider {
+      width: 96px;
+      accent-color: var(--accent);
+    }
+
+    /* Modal Dialog */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay[hidden] {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-sidebar);
+      border: 1px solid var(--border-chip);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--text-primary);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .form-control {
+      height: 44px;
+      padding: 0 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-chip);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .form-error {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--danger);
+    }
+
+    .form-error[hidden] {
+      display: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .shortcut-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shortcut-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background-color: var(--bg-canvas);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    kbd {
+      padding: 2px 7px;
+      border-radius: 4px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-chip);
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .hero-banner {
+        padding: 20px 24px 20px 44px;
+      }
+
+      .hero-visual {
+        display: none;
+      }
+
+      .main-content {
+        padding: 18px 18px 28px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-frame {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+      }
+
+      .workspace {
+        overflow: visible;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: var(--titlebar-height);
+        bottom: 0;
+        left: 0;
+        width: 240px;
+        transform: translateX(-100%);
+        transition: transform 180ms ease;
+        z-index: 80;
+      }
+
+      .sidebar.is-open {
+        transform: translateX(0);
+      }
+
+      .sidebar.is-collapsed {
+        width: 240px;
+      }
+
+      .sidebar.is-collapsed .nav-btn {
+        justify-content: flex-start;
+        padding: 8px 16px;
+      }
+
+      .sidebar.is-collapsed .nav-label {
+        display: inline;
+      }
+
+      .collapse-btn {
+        display: none;
+      }
+
+      .sidebar-backdrop {
+        position: fixed;
+        inset: var(--titlebar-height) 0 0 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 70;
+      }
+
+      .sidebar-backdrop.is-open {
+        display: block;
+      }
+
+      .main-content {
+        padding: 16px 14px 24px;
+        overflow: visible;
+      }
+
+      .voice-grid {
+        grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+        gap: 20px 12px;
+      }
+
+      .voice-disc {
+        width: 84px;
+        height: 84px;
+      }
+
+      .voice-disc svg {
+        width: 84px;
+        height: 84px;
+      }
+
+      .bottom-bar {
+        padding: 10px 14px;
+        gap: 10px;
+      }
+
+      .toggle-strip {
+        gap: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Top Desktop Chrome Bar -->
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-label="Buka navigasi"
+          aria-controls="app-sidebar"
+          aria-expanded="false"
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <span class="brand-wordmark">VOXCLIX</span>
+        <span class="draft-marker">Draft Awal</span>
+      </div>
+
+      <div class="titlebar-center">
+        <!-- Geometric waveform placeholder emblem matching reference titlebar center -->
+        <svg width="30" height="16" viewBox="0 0 30 16" fill="none" aria-hidden="true">
+          <path d="M2 8L6 3L10 13L15 2L20 13L24 5L28 8" stroke="#f4f6f8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="titlebar-right">
+        <button
+          type="button"
+          class="chrome-btn"
+          id="btn-device-status"
+          aria-label="Status perangkat audio draft"
+          aria-expanded="false"
+          aria-controls="popover-device"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="2" y="3" width="12" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M5 13h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="chrome-btn"
+          id="btn-shortcuts"
+          aria-label="Pintasan keyboard"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M6.4 6.2a1.7 1.7 0 0 1 3.2.8c0 1-1.6 1.2-1.6 2.2M8 11.6v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="chrome-btn"
+          id="btn-reset-view"
+          aria-label="Reset tampilan draft"
+          title="Reset tampilan draft"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13 8a5 5 0 1 1-1.4-3.5M13 3v2.5h-2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="chrome-popover" id="popover-device" hidden role="region" aria-label="Status audio draft">
+          <h2>Audio Routing (Simulasi Draft)</h2>
+          <p>Draft antarmuka statis tanpa koneksi mesin audio. Input dan output aktif akan terhubung saat implementasi aplikasi utama.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <!-- Left Navigation Rail -->
+      <nav class="sidebar" id="app-sidebar" aria-label="Navigasi utama">
+        <ul class="nav-group">
+          <li>
+            <button type="button" class="nav-btn" data-section="voicebox">
+              <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="7" y="2.5" width="6" height="9.5" rx="3" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5M7 17.5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <span class="nav-label">Voicebox</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn" data-section="soundboard">
+              <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="3" y="3" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.6"/>
+                <rect x="11" y="3" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.6"/>
+                <rect x="3" y="11" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.6"/>
+                <rect x="11" y="11" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.6"/>
+              </svg>
+              <span class="nav-label">Soundboard</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn" data-section="voicelab">
+              <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M8 3h4M8.5 3v4.5L4.8 14.8A1.8 1.8 0 0 0 6.4 17.5h7.2a1.8 1.8 0 0 0 1.6-2.7L11.5 7.5V3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="nav-label">Voicelab</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn" data-section="community-sounds">
+              <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M3.5 10h2l2-5 3 10 2-5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="nav-label">Community Sounds</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn" data-section="ttspeech">
+              <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M3.5 5.5A1.5 1.5 0 0 1 5 4h10a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 15 14H8l-3.5 2.5V14H5a1.5 1.5 0 0 1-1.5-1.5v-7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span class="nav-label">TTSpeech</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn" data-section="community-voices" aria-current="page">
+              <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="5" cy="10" r="2.2" stroke="currentColor" stroke-width="1.6"/>
+                <circle cx="14.5" cy="5.5" r="2.2" stroke="currentColor" stroke-width="1.6"/>
+                <circle cx="14.5" cy="14.5" r="2.2" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M7 9l5.5-2.6M7 11l5.5 2.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <span class="nav-label">Community Voices</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn" data-section="creators">
+              <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="3" y="4.5" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M8.5 8l4 2-4 2V8Z" fill="currentColor"/>
+              </svg>
+              <span class="nav-label">Creators</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn" data-section="store">
+              <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M3 4.5h2.2l1.6 8h8.4l1.5-5.5H6.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="8" cy="16" r="1.2" fill="currentColor"/>
+                <circle cx="14.5" cy="16" r="1.2" fill="currentColor"/>
+              </svg>
+              <span class="nav-label">Store</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="sidebar-footer">
+          <ul class="nav-group">
+            <li>
+              <button type="button" class="nav-btn" data-section="settings">
+                <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <circle cx="10" cy="10" r="2.6" stroke="currentColor" stroke-width="1.6"/>
+                  <path d="M10 3v2M10 15v2M3 10h2M15 10h2M5.1 5.1l1.4 1.4M13.5 13.5l1.4 1.4M14.9 5.1l-1.4 1.4M6.5 13.5l-1.4 1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span class="nav-label">Settings</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-btn" data-section="guides">
+                <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4.5 4h9.5a1.5 1.5 0 0 1 1.5 1.5v10.5H6a1.5 1.5 0 0 0-1.5 1.5V4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M7.5 7.5h5M7.5 10.5h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <span class="nav-label">Guides</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-btn" data-section="account">
+                <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <circle cx="10" cy="7" r="3" stroke="currentColor" stroke-width="1.6"/>
+                  <path d="M4.5 16.5c.8-2.6 2.8-4 5.5-4s4.7 1.4 5.5 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span class="nav-label">Account</span>
+              </button>
+            </li>
+          </ul>
+          <button
+            type="button"
+            class="collapse-btn"
+            id="collapse-sidebar-btn"
+            aria-label="Ciutkan navigasi samping"
+            aria-expanded="true"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M9.5 4L5.5 8l4 4M13 4L9 8l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Main Viewport -->
+      <main class="main-content" id="main-content">
+        <div class="content-container">
+          <!-- Feature Banner -->
+          <section class="hero-banner" aria-labelledby="section-heading">
+            <div class="hero-copy">
+              <h1 class="hero-title" id="section-heading">COMMUNITY VOICES</h1>
+              <p class="hero-subtitle" id="section-subtitle">
+                Draft awal tata letak koleksi preset suara berdasarkan referensi antarmuka yang diunggah.
+              </p>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+              <!-- Structured geometric visual placeholder (no fabricated portraits) -->
+              <svg width="240" height="96" viewBox="0 0 240 96" fill="none">
+                <polygon points="18,10 102,10 74,86 0,86" fill="#181a20" stroke="#343844" stroke-width="1.2"/>
+                <polygon points="96,10 226,10 198,86 68,86" fill="#1c2329" stroke="#2c535b" stroke-width="1.2"/>
+                <circle cx="148" cy="48" r="24" stroke="#00e5ff" stroke-width="1.8" stroke-opacity="0.8"/>
+                <circle cx="148" cy="48" r="14" stroke="#cfc5e8" stroke-width="1.4" stroke-opacity="0.75"/>
+                <path d="M120 48h10l5-14 8 28 6-18 4 4h22" stroke="#f4f6f8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="148" y="81" text-anchor="middle" fill="#a3aab6" font-size="9" font-family="Segoe UI, sans-serif" letter-spacing="1.2">VISUAL PLACEHOLDER</text>
+              </svg>
+            </div>
+          </section>
+
+          <!-- Catalog View (Community Voices / Soundboard) -->
+          <div id="catalog-view">
+            <div class="toolbar-row">
+              <div class="search-field">
+                <label class="sr-only" for="voice-search">Cari suara</label>
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="7.2" cy="7.2" r="4.8" stroke="currentColor" stroke-width="1.6"/>
+                  <path d="M11 11l3.2 3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <input
+                  id="voice-search"
+                  class="search-input"
+                  type="search"
+                  placeholder="Search Voices"
+                  autocomplete="off"
+                >
+                <button type="button" class="search-clear" id="search-clear" aria-label="Hapus pencarian" hidden>
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="toolbar-actions">
+                <button type="button" class="btn-primary" id="btn-add-voice">Add new Voice</button>
+                <button
+                  type="button"
+                  class="icon-menu-btn"
+                  id="btn-overflow-menu"
+                  aria-label="Opsi urutan dan simulasi status"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls="overflow-menu"
+                >
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <circle cx="9" cy="4" r="1.4" fill="currentColor"/>
+                    <circle cx="9" cy="9" r="1.4" fill="currentColor"/>
+                    <circle cx="9" cy="14" r="1.4" fill="currentColor"/>
+                  </svg>
+                </button>
+
+                <div class="overflow-menu" id="overflow-menu" role="menu" hidden>
+                  <span class="menu-section-label">Urutan</span>
+                  <button type="button" class="menu-item" role="menuitemradio" data-sort="default" aria-checked="true">
+                    <span>Urutan Bawaan</span>
+                  </button>
+                  <button type="button" class="menu-item" role="menuitemradio" data-sort="az" aria-checked="false">
+                    <span>Nama (A ke Z)</span>
+                  </button>
+                  <span class="menu-section-label">Pratinjau Status UI</span>
+                  <button type="button" class="menu-item" role="menuitemradio" data-state="normal" aria-checked="true">
+                    <span>Tampilan Normal</span>
+                  </button>
+                  <button type="button" class="menu-item" role="menuitemradio" data-state="loading" aria-checked="false">
+                    <span>Simulasi Loading</span>
+                  </button>
+                  <button type="button" class="menu-item" role="menuitemradio" data-state="error" aria-checked="false">
+                    <span>Simulasi Error</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-row">
+              <div class="filter-chips" id="filter-chips" role="group" aria-label="Filter kategori suara">
+                <button type="button" class="chip-btn" data-category="ALL" aria-pressed="true">All</button>
+                <button type="button" class="chip-btn" data-category="CHARACTER" aria-pressed="false">Character</button>
+                <button type="button" class="chip-btn" data-category="DEVICES" aria-pressed="false">Devices</button>
+                <button type="button" class="chip-btn" data-category="GAMER" aria-pressed="false">Gamer</button>
+                <button type="button" class="chip-btn" data-category="HORROR" aria-pressed="false">Horror</button>
+                <button type="button" class="chip-btn" data-category="EPIC" aria-pressed="false">Epic</button>
+                <button type="button" class="chip-btn" data-category="ANIME" aria-pressed="false">Anime</button>
+                <button type="button" class="chip-btn" data-category="ROBOTIC" aria-pressed="false">Robotic</button>
+                <button type="button" class="chip-btn" data-category="HUMAN" aria-pressed="false">Human</button>
+              </div>
+              <div class="result-meta" id="result-meta" aria-live="polite"></div>
+            </div>
+
+            <!-- Circular Preset Grid -->
+            <div class="voice-grid" id="voice-grid" role="region" aria-label="Daftar preset suara"></div>
+
+            <!-- Loading State -->
+            <div class="skeleton-grid" id="state-loading" hidden aria-live="polite" aria-label="Memuat daftar preset suara">
+              <div class="skeleton-item"><div class="skeleton-disc"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+              <div class="skeleton-item"><div class="skeleton-disc"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+              <div class="skeleton-item"><div class="skeleton-disc"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+              <div class="skeleton-item"><div class="skeleton-disc"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+              <div class="skeleton-item"><div class="skeleton-disc"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+              <div class="skeleton-item"><div class="skeleton-disc"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="state-panel" id="state-empty" hidden>
+              <h2>Tidak ada preset yang cocok</h2>
+              <p id="empty-reason">Filter atau kata kunci yang kamu masukkan tidak cocok dengan daftar preset draft saat ini.</p>
+              <button type="button" class="btn-secondary" id="btn-reset-filters">Reset Filter</button>
+            </div>
+
+            <!-- Error State -->
+            <div class="state-panel is-error" id="state-error" hidden role="alert">
+              <h2>Gagal memuat daftar preset</h2>
+              <p>Ini adalah simulasi status error untuk draft antarmuka. Coba muat ulang untuk kembali ke tampilan normal.</p>
+              <button type="button" class="btn-primary" id="btn-retry-load">Muat Ulang Daftar</button>
+            </div>
+          </div>
+
+          <!-- Other Sidebar Section Draft View -->
+          <section class="section-placeholder" id="section-placeholder" hidden aria-live="polite">
+            <h2 id="placeholder-title">Draft Bagian</h2>
+            <p id="placeholder-desc">Area ini disiapkan sebagai bagian navigasi dari referensi antarmuka. Konten detailnya belum dibuat pada tahap draft awal.</p>
+            <div class="settings-list" id="settings-draft-controls" hidden>
+              <div class="settings-row">
+                <span>Auto-Switch Default Microphone (Draft)</span>
+                <button type="button" class="switch-control" role="switch" aria-checked="true" data-setting="autoswitch">
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </button>
+              </div>
+              <div class="settings-row">
+                <span>Global Hotkeys Aktif (Draft)</span>
+                <button type="button" class="switch-control" role="switch" aria-checked="true" data-setting="hotkeys">
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </button>
+              </div>
+            </div>
+            <button type="button" class="btn-secondary" id="btn-back-to-voices">Kembali ke Community Voices</button>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Bottom Persistent Audio Bar -->
+    <footer class="bottom-bar" aria-label="Kontrol audio utama">
+      <div class="toggle-strip">
+        <button type="button" class="switch-control" role="switch" aria-checked="false" id="toggle-hear-myself">
+          <span>Hear Myself</span>
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </button>
+
+        <button type="button" class="switch-control" role="switch" aria-checked="true" id="toggle-voice-changer">
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          <span>Voice Changer</span>
+        </button>
+
+        <button type="button" class="switch-control" role="switch" aria-checked="false" id="toggle-bg-effects">
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          <span>Background Effects</span>
+        </button>
+      </div>
+
+      <div class="bottom-status">
+        <div class="active-voice-readout" aria-live="polite">
+          Preset aktif: <strong id="active-voice-name">Radio Comms</strong>
+        </div>
+        <label class="volume-group" for="master-volume">
+          <span>Output</span>
+          <input id="master-volume" class="volume-slider" type="range" min="0" max="100" value="82">
+          <span id="master-volume-val">82%</span>
+        </label>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Add New Voice Modal -->
+  <div class="modal-overlay" id="modal-add-voice" hidden role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-add-title">Tambah Preset Suara (Draft)</h2>
+        <button type="button" class="chrome-btn" data-close-modal="modal-add-voice" aria-label="Tutup dialog">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <form id="form-add-voice" novalidate>
+        <div class="form-group">
+          <label for="input-voice-name">Nama Preset</label>
+          <input id="input-voice-name" class="form-control" type="text" placeholder="Contoh: Studio Warm" maxlength="32" required>
+        </div>
+        <div class="form-group">
+          <label for="input-voice-category">Kategori</label>
+          <select id="input-voice-category" class="form-control">
+            <option value="CHARACTER">Character</option>
+            <option value="DEVICES">Devices</option>
+            <option value="GAMER">Gamer</option>
+            <option value="HORROR">Horror</option>
+            <option value="EPIC">Epic</option>
+            <option value="ANIME">Anime</option>
+            <option value="ROBOTIC">Robotic</option>
+            <option value="HUMAN">Human</option>
+          </select>
+        </div>
+        <p class="form-error" id="form-add-error" hidden>Nama preset wajib diisi.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close-modal="modal-add-voice">Batal</button>
+          <button type="submit" class="btn-primary">Simpan Draft</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shortcuts Modal -->
+  <div class="modal-overlay" id="modal-shortcuts" hidden role="dialog" aria-modal="true" aria-labelledby="modal-shortcuts-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-shortcuts-title">Pintasan Keyboard Draft</h2>
+        <button type="button" class="chrome-btn" data-close-modal="modal-shortcuts" aria-label="Tutup dialog">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <ul class="shortcut-list">
+        <li><span>Fokus ke kolom pencarian</span><kbd>/</kbd></li>
+        <li><span>Tutup dialog atau menu</span><kbd>Esc</kbd></li>
+        <li><span>Navigasi antar kontrol</span><kbd>Tab</kbd></li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" data-close-modal="modal-shortcuts">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PRESET_DATA = [
+        { id: "radio-comms", name: "Radio Comms", source: "Draft Preset", category: "DEVICES", palette: ["#16222a", "#00e5ff"], motif: "wave" },
+        { id: "tactical-visor", name: "Tactical Helmet", source: "Draft Preset", category: "GAMER", palette: ["#232b1c", "#d6a944"], motif: "visor" },
+        { id: "arcade-8bit", name: "Arcade 8-Bit", source: "Draft Preset", category: "GAMER", palette: ["#1b1e36", "#58c4ff"], motif: "grid" },
+        { id: "field-officer", name: "Field Officer", source: "Draft Preset", category: "CHARACTER", palette: ["#22252b", "#d0d6e0"], motif: "mic" },
+        { id: "retro-synth", name: "Retro Synth", source: "Draft Preset", category: "ANIME", palette: ["#332612", "#f5b841"], motif: "bars" },
+        { id: "crimson-sub", name: "Crimson Sub", source: "Draft Preset", category: "HORROR", palette: ["#331015", "#ff5c6c"], motif: "rings" },
+
+        { id: "abyss-echo", name: "Abyss Echo", source: "Draft Preset", category: "HORROR", palette: ["#0d2729", "#34d6c8"], motif: "rings" },
+        { id: "cave-titan", name: "Cave Resonance", source: "Draft Preset", category: "EPIC", palette: ["#2f1f14", "#e08e45"], motif: "hex" },
+        { id: "cartoon-pitch", name: "Cartoon Pitch", source: "Draft Preset", category: "ANIME", palette: ["#382d0d", "#ffd24c"], motif: "wave" },
+        { id: "mech-vocoder", name: "Mech Vocoder", source: "Draft Preset", category: "ROBOTIC", palette: ["#211924", "#c792ea"], motif: "visor" },
+        { id: "night-static", name: "Night Static", source: "Draft Preset", category: "HORROR", palette: ["#1d1e24", "#9aa4b5"], motif: "bars" },
+        { id: "stage-megaphone", name: "Megaphone", source: "Draft Preset", category: "DEVICES", palette: ["#2d1a26", "#ff7aa8"], motif: "mic" },
+
+        { id: "heavy-bass", name: "Heavy Bass", source: "Draft Preset", category: "EPIC", palette: ["#261d2e", "#d4a657"], motif: "hex" },
+        { id: "combine-comm", name: "Combine Unit", source: "Draft Preset", category: "ROBOTIC", palette: ["#2c2214", "#f0a93b"], motif: "grid" },
+        { id: "studio-warm", name: "Studio Warm", source: "Draft Preset", category: "HUMAN", palette: ["#20232b", "#7cd4ff"], motif: "wave" },
+        { id: "epic-narrator", name: "Epic Narrator", source: "Draft Preset", category: "EPIC", palette: ["#26211c", "#c8b094"], motif: "mic" },
+        { id: "glacial-reverb", name: "Glacial Reverb", source: "Draft Preset", category: "CHARACTER", palette: ["#162229", "#9ad8e8"], motif: "rings" },
+        { id: "broadcast-fm", name: "Broadcast FM", source: "Draft Preset", category: "HUMAN", palette: ["#192033", "#7ea8ff"], motif: "bars" }
+      ];
+
+      const SOUNDBOARD_DATA = [
+        { id: "wav-alert", name: "Alert", source: "assets/sounds/alert.wav", category: "DEVICES", palette: ["#2e1919", "#ff7676"], motif: "rings" },
+        { id: "wav-chime", name: "Chime", source: "assets/sounds/chime.wav", category: "HUMAN", palette: ["#142a2e", "#00e5ff"], motif: "wave" },
+        { id: "wav-ding", name: "Ding", source: "assets/sounds/ding.wav", category: "GAMER", palette: ["#2d2612", "#f5c542"], motif: "hex" },
+        { id: "wav-rimshot", name: "Rimshot", source: "assets/sounds/rimshot.wav", category: "CHARACTER", palette: ["#231d30", "#c3a6ff"], motif: "bars" }
+      ];
+
+      const SECTION_META = {
+        "community-voices": {
+          title: "COMMUNITY VOICES",
+          subtitle: "Draft awal tata letak koleksi preset suara berdasarkan referensi antarmuka yang diunggah.",
+          catalog: true
+        },
+        "soundboard": {
+          title: "SOUNDBOARD",
+          subtitle: "Daftar efek suara lokal dari folder assets/sounds pada repositori VoxClix (tampilan draft).",
+          catalog: true
+        },
+        "voicebox": {
+          title: "VOICEBOX",
+          subtitle: "Draft bagian koleksi preset suara pribadi (Coming soon)."
+        },
+        "voicelab": {
+          title: "VOICELAB",
+          subtitle: "Draft bagian editor rantai efek DSP dan parameter modulasi suara (Coming soon)."
+        },
+        "community-sounds": {
+          title: "COMMUNITY SOUNDS",
+          subtitle: "Draft bagian katalog klip soundboard (Coming soon)."
+        },
+        "ttspeech": {
+          title: "TTSPEECH",
+          subtitle: "Draft bagian text-to-speech cepat ke saluran audio (Coming soon)."
+        },
+        "creators": {
+          title: "CREATORS",
+          subtitle: "Draft bagian direktori pembuat preset (Coming soon)."
+        },
+        "store": {
+          title: "STORE",
+          subtitle: "Draft bagian paket suara tambahan (Coming soon)."
+        },
+        "settings": {
+          title: "SETTINGS",
+          subtitle: "Draft pengaturan perangkat mikrofon, auto-switch, dan global hotkeys."
+        },
+        "guides": {
+          title: "GUIDES",
+          subtitle: "Draft panduan pengaturan Virtual Audio Cable dan integrasi Zoom, Meet, serta Discord (Coming soon)."
+        },
+        "account": {
+          title: "ACCOUNT",
+          subtitle: "Draft profil lokal dan cadangan konfigurasi preset (Coming soon)."
+        }
+      };
+
+      let activeSection = "community-voices";
+      let activeCategory = "ALL";
+      let searchQuery = "";
+      let sortMode = "default";
+      let uiState = "normal";
+      let selectedVoiceId = "radio-comms";
+      let customPresets = [];
+
+      const els = {
+        sidebar: document.getElementById("app-sidebar"),
+        sidebarBackdrop: document.getElementById("sidebar-backdrop"),
+        mobileMenuBtn: document.getElementById("mobile-menu-btn"),
+        collapseBtn: document.getElementById("collapse-sidebar-btn"),
+        navBtns: document.querySelectorAll(".nav-btn"),
+        sectionHeading: document.getElementById("section-heading"),
+        sectionSubtitle: document.getElementById("section-subtitle"),
+        catalogView: document.getElementById("catalog-view"),
+        sectionPlaceholder: document.getElementById("section-placeholder"),
+        placeholderTitle: document.getElementById("placeholder-title"),
+        placeholderDesc: document.getElementById("placeholder-desc"),
+        settingsControls: document.getElementById("settings-draft-controls"),
+        searchInput: document.getElementById("voice-search"),
+        searchClear: document.getElementById("search-clear"),
+        chipBtns: document.querySelectorAll(".chip-btn"),
+        resultMeta: document.getElementById("result-meta"),
+        voiceGrid: document.getElementById("voice-grid"),
+        stateLoading: document.getElementById("state-loading"),
+        stateEmpty: document.getElementById("state-empty"),
+        stateError: document.getElementById("state-error"),
+        emptyReason: document.getElementById("empty-reason"),
+        btnResetFilters: document.getElementById("btn-reset-filters"),
+        btnRetryLoad: document.getElementById("btn-retry-load"),
+        btnBackToVoices: document.getElementById("btn-back-to-voices"),
+        btnAddVoice: document.getElementById("btn-add-voice"),
+        btnOverflow: document.getElementById("btn-overflow-menu"),
+        overflowMenu: document.getElementById("overflow-menu"),
+        btnDeviceStatus: document.getElementById("btn-device-status"),
+        popoverDevice: document.getElementById("popover-device"),
+        btnShortcuts: document.getElementById("btn-shortcuts"),
+        btnResetView: document.getElementById("btn-reset-view"),
+        activeVoiceName: document.getElementById("active-voice-name"),
+        volumeSlider: document.getElementById("master-volume"),
+        volumeVal: document.getElementById("master-volume-val"),
+        modalAdd: document.getElementById("modal-add-voice"),
+        modalShortcuts: document.getElementById("modal-shortcuts"),
+        formAdd: document.getElementById("form-add-voice"),
+        inputVoiceName: document.getElementById("input-voice-name"),
+        inputVoiceCategory: document.getElementById("input-voice-category"),
+        formAddError: document.getElementById("form-add-error")
+      };
+
+      function buildEmblemSvg(item) {
+        const [bg, fg] = item.palette;
+        let inner = "";
+        if (item.motif === "wave") {
+          inner = `<path d="M16 48h12l7-18 11 36 10-26 7 8h17" stroke="${fg}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+        } else if (item.motif === "visor") {
+          inner = `<path d="M24 44c0-13 10-22 24-22s24 9 24 22v10c0 9-9 16-24 16s-24-7-24-16V44Z" stroke="${fg}" stroke-width="2.6" fill="rgba(255,255,255,0.06)"/><path d="M31 46h34l-5 11H36l-5-11Z" fill="${fg}" fill-opacity="0.82"/>`;
+        } else if (item.motif === "grid") {
+          inner = `<rect x="26" y="26" width="18" height="18" rx="3" fill="${fg}" fill-opacity="0.85"/><rect x="52" y="26" width="18" height="18" rx="3" stroke="${fg}" stroke-width="2.4" fill="none"/><rect x="26" y="52" width="18" height="18" rx="3" stroke="${fg}" stroke-width="2.4" fill="none"/><rect x="52" y="52" width="18" height="18" rx="3" fill="${fg}" fill-opacity="0.45"/>`;
+        } else if (item.motif === "mic") {
+          inner = `<rect x="39" y="24" width="18" height="28" rx="9" stroke="${fg}" stroke-width="2.8" fill="rgba(255,255,255,0.07)"/><path d="M30 46a18 18 0 0 0 36 0M48 64v10M38 74h20" stroke="${fg}" stroke-width="2.8" stroke-linecap="round" fill="none"/>`;
+        } else if (item.motif === "bars") {
+          inner = `<rect x="24" y="42" width="7" height="22" rx="3.5" fill="${fg}" fill-opacity="0.65"/><rect x="37" y="28" width="7" height="36" rx="3.5" fill="${fg}"/><rect x="50" y="36" width="7" height="28" rx="3.5" fill="${fg}" fill-opacity="0.85"/><rect x="63" y="24" width="7" height="40" rx="3.5" fill="${fg}"/>`;
+        } else if (item.motif === "hex") {
+          inner = `<polygon points="48,20 72,34 72,62 48,76 24,62 24,34" stroke="${fg}" stroke-width="2.8" fill="rgba(255,255,255,0.05)"/><circle cx="48" cy="48" r="10" fill="${fg}" fill-opacity="0.8"/>`;
+        } else {
+          inner = `<circle cx="48" cy="48" r="26" stroke="${fg}" stroke-width="2.2" stroke-opacity="0.45" fill="none"/><circle cx="48" cy="48" r="17" stroke="${fg}" stroke-width="2.4" stroke-opacity="0.75" fill="none"/><circle cx="48" cy="48" r="7" fill="${fg}"/>`;
+        }
+
+        return `
+          <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+            <rect width="96" height="96" fill="${bg}"/>
+            <circle cx="48" cy="48" r="44" fill="rgba(255,255,255,0.02)"/>
+            ${inner}
+          </svg>
+        `;
+      }
+
+      function getActiveList() {
+        if (activeSection === "soundboard") {
+          return [...SOUNDBOARD_DATA];
+        }
+        return [...customPresets, ...PRESET_DATA];
+      }
+
+      function renderCatalog() {
+        const meta = SECTION_META[activeSection] || SECTION_META["community-voices"];
+        els.sectionHeading.textContent = meta.title;
+        els.sectionSubtitle.textContent = meta.subtitle;
+
+        if (!meta.catalog) {
+          els.catalogView.hidden = true;
+          els.sectionPlaceholder.hidden = false;
+          els.placeholderTitle.textContent = meta.title + " (Draft)";
+          els.placeholderDesc.textContent = meta.subtitle;
+          els.settingsControls.hidden = activeSection !== "settings";
+          return;
+        }
+
+        els.catalogView.hidden = false;
+        els.sectionPlaceholder.hidden = true;
+
+        els.stateLoading.hidden = uiState !== "loading";
+        els.stateError.hidden = uiState !== "error";
+
+        if (uiState !== "normal") {
+          els.voiceGrid.hidden = true;
+          els.stateEmpty.hidden = true;
+          els.resultMeta.textContent = uiState === "loading" ? "Memuat..." : "Gagal memuat";
+          return;
+        }
+
+        let items = getActiveList();
+
+        if (activeCategory !== "ALL") {
+          items = items.filter((item) => item.category === activeCategory);
+        }
+
+        if (searchQuery.trim() !== "") {
+          const q = searchQuery.trim().toLowerCase();
+          items = items.filter(
+            (item) =>
+              item.name.toLowerCase().includes(q) ||
+              item.category.toLowerCase().includes(q) ||
+              item.source.toLowerCase().includes(q)
+          );
+        }
+
+        if (sortMode === "az") {
+          items.sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        els.resultMeta.textContent = items.length + " item ditampilkan";
+
+        if (items.length === 0) {
+          els.voiceGrid.hidden = true;
+          els.stateEmpty.hidden = false;
+          els.emptyReason.textContent =
+            'Tidak ditemukan preset untuk pencarian "' +
+            (searchQuery || activeCategory) +
+            '". Reset filter untuk melihat seluruh daftar draft.';
+          return;
+        }
+
+        els.stateEmpty.hidden = true;
+        els.voiceGrid.hidden = false;
+        els.voiceGrid.innerHTML = "";
+
+        items.forEach((item) => {
+          const isSelected = item.id === selectedVoiceId;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "voice-card";
+          btn.setAttribute("aria-pressed", String(isSelected));
+          btn.innerHTML = `
+            <span class="voice-disc">
+              ${buildEmblemSvg(item)}
+              ${isSelected ? '<span class="voice-active-tag">Aktif</span>' : ""}
+            </span>
+            <span class="voice-name"></span>
+            <span class="voice-source"></span>
+          `;
+          btn.querySelector(".voice-name").textContent = item.name;
+          btn.querySelector(".voice-source").textContent = item.source;
+
+          btn.addEventListener("click", () => {
+            selectedVoiceId = isSelected ? "" : item.id;
+            els.activeVoiceName.textContent = selectedVoiceId ? item.name : "Tidak ada";
+            renderCatalog();
+          });
+
+          els.voiceGrid.appendChild(btn);
+        });
+      }
+
+      // Sidebar Navigation
+      function closeMobileDrawer() {
+        els.sidebar.classList.remove("is-open");
+        els.sidebarBackdrop.classList.remove("is-open");
+        els.mobileMenuBtn.setAttribute("aria-expanded", "false");
+      }
+
+      els.navBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeSection = btn.dataset.section;
+          els.navBtns.forEach((item) => {
+            if (item === btn) {
+              item.setAttribute("aria-current", "page");
+            } else {
+              item.removeAttribute("aria-current");
+            }
+          });
+          closeMobileDrawer();
+          renderCatalog();
+        });
+      });
+
+      els.btnBackToVoices.addEventListener("click", () => {
+        const target = document.querySelector('.nav-btn[data-section="community-voices"]');
+        if (target) target.click();
+      });
+
+      // Sidebar Collapse & Mobile Drawer
+      els.collapseBtn.addEventListener("click", () => {
+        const collapsed = els.sidebar.classList.toggle("is-collapsed");
+        els.collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+        els.collapseBtn.setAttribute(
+          "aria-label",
+          collapsed ? "Perluas navigasi samping" : "Ciutkan navigasi samping"
+        );
+      });
+
+      els.mobileMenuBtn.addEventListener("click", () => {
+        const open = els.sidebar.classList.toggle("is-open");
+        els.sidebarBackdrop.classList.toggle("is-open", open);
+        els.mobileMenuBtn.setAttribute("aria-expanded", String(open));
+      });
+
+      els.sidebarBackdrop.addEventListener("click", closeMobileDrawer);
+
+      // Search & Filter Chips
+      els.searchInput.addEventListener("input", () => {
+        searchQuery = els.searchInput.value;
+        els.searchClear.hidden = searchQuery.length === 0;
+        renderCatalog();
+      });
+
+      els.searchClear.addEventListener("click", () => {
+        searchQuery = "";
+        els.searchInput.value = "";
+        els.searchClear.hidden = true;
+        els.searchInput.focus();
+        renderCatalog();
+      });
+
+      els.chipBtns.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          activeCategory = chip.dataset.category;
+          els.chipBtns.forEach((c) => {
+            c.setAttribute("aria-pressed", String(c === chip));
+          });
+          renderCatalog();
+        });
+      });
+
+      els.btnResetFilters.addEventListener("click", () => {
+        searchQuery = "";
+        activeCategory = "ALL";
+        els.searchInput.value = "";
+        els.searchClear.hidden = true;
+        els.chipBtns.forEach((c) => {
+          c.setAttribute("aria-pressed", String(c.dataset.category === "ALL"));
+        });
+        renderCatalog();
+      });
+
+      els.btnRetryLoad.addEventListener("click", () => {
+        setUiState("normal");
+      });
+
+      // Overflow Menu (Sort & State Preview)
+      function closeOverflowMenu() {
+        els.overflowMenu.hidden = true;
+        els.btnOverflow.setAttribute("aria-expanded", "false");
+      }
+
+      function setUiState(nextState) {
+        uiState = nextState;
+        els.overflowMenu.querySelectorAll("[data-state]").forEach((btn) => {
+          btn.setAttribute("aria-checked", String(btn.dataset.state === uiState));
+        });
+        renderCatalog();
+      }
+
+      els.btnOverflow.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const willOpen = els.overflowMenu.hidden;
+        els.overflowMenu.hidden = !willOpen;
+        els.btnOverflow.setAttribute("aria-expanded", String(willOpen));
+      });
+
+      els.overflowMenu.addEventListener("click", (event) => {
+        const target = event.target.closest(".menu-item");
+        if (!target) return;
+
+        if (target.dataset.sort) {
+          sortMode = target.dataset.sort;
+          els.overflowMenu.querySelectorAll("[data-sort]").forEach((btn) => {
+            btn.setAttribute("aria-checked", String(btn.dataset.sort === sortMode));
+          });
+          renderCatalog();
+        } else if (target.dataset.state) {
+          setUiState(target.dataset.state);
+        }
+        closeOverflowMenu();
+      });
+
+      // Topbar Popover & Reset
+      els.btnDeviceStatus.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const willOpen = els.popoverDevice.hidden;
+        els.popoverDevice.hidden = !willOpen;
+        els.btnDeviceStatus.setAttribute("aria-expanded", String(willOpen));
+      });
+
+      els.btnResetView.addEventListener("click", () => {
+        activeSection = "community-voices";
+        activeCategory = "ALL";
+        searchQuery = "";
+        sortMode = "default";
+        uiState = "normal";
+        selectedVoiceId = "radio-comms";
+        els.searchInput.value = "";
+        els.searchClear.hidden = true;
+        els.activeVoiceName.textContent = "Radio Comms";
+        els.navBtns.forEach((b) => {
+          if (b.dataset.section === "community-voices") {
+            b.setAttribute("aria-current", "page");
+          } else {
+            b.removeAttribute("aria-current");
+          }
+        });
+        els.chipBtns.forEach((c) => {
+          c.setAttribute("aria-pressed", String(c.dataset.category === "ALL"));
+        });
+        setUiState("normal");
+      });
+
+      // Bottom Switches & Settings Switches
+      document.querySelectorAll('[role="switch"]').forEach((sw) => {
+        sw.addEventListener("click", () => {
+          const next = sw.getAttribute("aria-checked") !== "true";
+          sw.setAttribute("aria-checked", String(next));
+        });
+      });
+
+      els.volumeSlider.addEventListener("input", () => {
+        els.volumeVal.textContent = els.volumeSlider.value + "%";
+      });
+
+      // Modals (Add Voice & Shortcuts)
+      let lastFocusedBeforeModal = null;
+
+      function openModal(modalEl, focusTarget) {
+        lastFocusedBeforeModal = document.activeElement;
+        modalEl.hidden = false;
+        if (focusTarget) focusTarget.focus();
+      }
+
+      function closeModal(modalEl) {
+        modalEl.hidden = true;
+        if (lastFocusedBeforeModal) {
+          lastFocusedBeforeModal.focus();
+          lastFocusedBeforeModal = null;
+        }
+      }
+
+      els.btnAddVoice.addEventListener("click", () => {
+        els.formAddError.hidden = true;
+        els.inputVoiceName.value = "";
+        openModal(els.modalAdd, els.inputVoiceName);
+      });
+
+      els.btnShortcuts.addEventListener("click", () => {
+        openModal(els.modalShortcuts, els.modalShortcuts.querySelector("[data-close-modal]"));
+      });
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const modal = document.getElementById(btn.dataset.closeModal);
+          if (modal) closeModal(modal);
+        });
+      });
+
+      [els.modalAdd, els.modalShortcuts].forEach((overlay) => {
+        overlay.addEventListener("click", (event) => {
+          if (event.target === overlay) closeModal(overlay);
+        });
+      });
+
+      els.formAdd.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = els.inputVoiceName.value.trim();
+        if (!name) {
+          els.formAddError.hidden = false;
+          els.inputVoiceName.focus();
+          return;
+        }
+        const category = els.inputVoiceCategory.value;
+        const id = "custom-" + Date.now();
+        customPresets.unshift({
+          id,
+          name,
+          source: "Custom Draft",
+          category,
+          palette: ["#12272c", "#00e5ff"],
+          motif: "wave"
+        });
+        selectedVoiceId = id;
+        els.activeVoiceName.textContent = name;
+        activeSection = "community-voices";
+        activeCategory = "ALL";
+        els.chipBtns.forEach((c) => {
+          c.setAttribute("aria-pressed", String(c.dataset.category === "ALL"));
+        });
+        closeModal(els.modalAdd);
+        renderCatalog();
+      });
+
+      // Global Click-Outside & Keyboard Shortcuts
+      document.addEventListener("click", (event) => {
+        if (!els.overflowMenu.hidden && !els.overflowMenu.contains(event.target) && event.target !== els.btnOverflow) {
+          closeOverflowMenu();
+        }
+        if (!els.popoverDevice.hidden && !els.popoverDevice.contains(event.target) && event.target !== els.btnDeviceStatus) {
+          els.popoverDevice.hidden = true;
+          els.btnDeviceStatus.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          if (!els.modalAdd.hidden) closeModal(els.modalAdd);
+          if (!els.modalShortcuts.hidden) closeModal(els.modalShortcuts);
+          if (!els.overflowMenu.hidden) closeOverflowMenu();
+          if (!els.popoverDevice.hidden) {
+            els.popoverDevice.hidden = true;
+            els.btnDeviceStatus.setAttribute("aria-expanded", "false");
+          }
+          closeMobileDrawer();
+        } else if (
+          event.key === "/" &&
+          document.activeElement.tagName !== "INPUT" &&
+          document.activeElement.tagName !== "TEXTAREA" &&
+          els.modalAdd.hidden &&
+          els.modalShortcuts.hidden &&
+          !els.catalogView.hidden
+        ) {
+          event.preventDefault();
+          els.searchInput.focus();
+        }
+      });
+
+      renderCatalog();
+    })();
+  </script>
+</body>
+</html>

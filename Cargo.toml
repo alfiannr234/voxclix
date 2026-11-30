@@ -1,0 +1,61 @@
+[package]
+name = "voxclix"
+version = "0.1.0"
+edition = "2021"
+description = "Low-latency real-time soundboard with OS default microphone auto-switching"
+license = "MIT"
+
+[lib]
+name = "voxclix"
+path = "src/lib.rs"
+
+[[bin]]
+name = "voxclix"
+path = "src/main.rs"
+
+[dependencies]
+eframe = "0.31.1"
+egui = "0.31.1"
+cpal = "0.15.3"
+symphonia = { version = "0.5.5", features = ["mp3", "wav", "ogg", "flac", "pcm", "vorbis"] }
+ringbuf = "0.4.8"
+global-hotkey = "0.6.4"
+rfd = "0.15.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+directories = "6.0"
+anyhow = "1.0"
+log = "0.4"
+env_logger = "0.11"
+crossbeam-channel = "0.5"
+ctrlc = "3.4"
+flate2 = "1.1"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.58.0", features = [
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_Media_Audio",
+    "Win32_Devices_FunctionDiscovery",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_Networking_WinHttp",
+    "Win32_Security_WinTrust",
+    "Win32_Security_Cryptography",
+    "Win32_Foundation",
+] }
+windows-core = "0.58.0"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+coreaudio-sys = "0.2"
+
+[dev-dependencies]
+tempfile = "3.14"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
